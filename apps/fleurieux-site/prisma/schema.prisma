@@ -41,11 +41,14 @@ model User {
 
 // SEC-018 : secret TOTP + codes de secours (Better Auth twoFactor plugin)
 model TwoFactor {
-  id          String  @id @default(cuid())
-  userId      String
-  secret      String
-  backupCodes String
-  verified    Boolean @default(false)
+  id                      String    @id @default(cuid())
+  userId                  String
+  secret                  String
+  backupCodes             String
+  verified                Boolean   @default(false)
+  // better-auth 1.7 : verrouillage temporaire après trop de codes faux
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

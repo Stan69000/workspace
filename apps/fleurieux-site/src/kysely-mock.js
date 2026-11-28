@@ -16,5 +16,11 @@ export const ParseJSONResultsPlugin = class {}
 export const WithSchemaPlugin = class {}
 export const DummyDriver = class {}
 export const CompiledQuery = { raw: () => ({}) }
+// Nœuds d'opération importés par @better-auth/kysely-adapter depuis la 1.7 :
+// l'adaptateur n'est jamais appelé (Prisma), il suffit que l'import se résolve.
+export const SelectQueryNode = { is: () => false }
+export const TableNode = { is: () => false }
+export const ReferenceNode = { is: () => false }
+export const ColumnNode = { is: () => false }
 export const sql = () => ({ execute: async () => ({}) })
 export default {}

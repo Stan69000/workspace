@@ -35,7 +35,9 @@ export function TwoFactorSetup({ initialEnabled }: { initialEnabled: boolean }) 
     e.preventDefault()
     setError(null); setLoading(true)
     try {
-      const { data, error } = await twoFactor.enable({ password })
+      // Depuis better-auth 1.7, la réponse dépend de la méthode : seule la
+      // variante « totp » porte l'URI du QR code et les codes de secours.
+      const { data, error } = await twoFactor.enable({ password, method: 'totp' })
       if (error || !data) {
         // 401/400 = mauvais mot de passe ; autre code = erreur serveur réelle.
         const msg = error?.status === 401 || error?.status === 400
@@ -45,8 +47,12 @@ export function TwoFactorSetup({ initialEnabled }: { initialEnabled: boolean }) 
         setLoading(false)
         return
       }
+      if (data.method !== 'totp') {
+        setError('Réponse inattendue du serveur. Réessayez.')
+        return
+      }
       setTotpUri(data.totpURI)
-      setBackupCodes(data.backupCodes ?? [])
+      setBackupCodes(data.backupCodes)
       setPhase('verifying')
       setPassword('')
     } catch {
